@@ -70,14 +70,15 @@ $object = Parser::parseString('key = [1,2,3]', true);
 
 ### Генератор
 Вы можете сгенерировать строку ZCONF с помощью класса `Builder`.
-Генератор использует *fluent interface* для более читаемого кода:
+Генератор использует *fluent interface* для более читаемого кода. Для воспроизводимого вывода даты в примере указан фиксированный момент UTC. Передавайте `DateTime` в UTC: `Builder` форматирует дату с буквальным суффиксом `Z`, но сам не переводит время из другого часового пояса.
 
 ```php
     use ZCONF\Builder;
 
     $tb = new Builder();
+    $date = new \DateTime('2024-06-26T21:12:48Z');
 
-    $result = $tb->addComment('ZCONF file')
+    $result = $tb->addComment(' Файл ZCONF')
         ->addTable('data.string')
         ->addValue('name', "Ivan", 'Ваше имя, например')
         ->addValue('newline', "Эта строка содержит \n символ новой строки")
@@ -98,7 +99,7 @@ $object = Parser::parseString('key = [1,2,3]', true);
         ->addValue('negative', -25.25)
 
         ->addTable('data.datetime')
-        ->addValue('datetime', new \Datetime())
+        ->addValue('datetime', $date)
 
         ->addComment('Работа с массивами')
 
@@ -109,7 +110,7 @@ $object = Parser::parseString('key = [1,2,3]', true);
             array('abc', 'def'),
             array(1.1, 1.2),
             array(true, false),
-            array( new \Datetime()) ))
+            array($date) ))
 
         ->addComment('Массивы таблиц')
 
@@ -125,13 +126,13 @@ $object = Parser::parseString('key = [1,2,3]', true);
                 ->addValue('name', 'plantain')
         ->getString();    // Сгенерировать строку ZCONF
 ```
-Результат:
+Пример результата (пробелы в оформлении комментариев могут отличаться):
 
 ```toml
 # Файл ZCONF
 
 [data.string]
-name = "ZCONF" # Ваше имя, например
+name = "Ivan" # Ваше имя, например
 newline = "Эта строка содержит \n символ новой строки"
 winPath = "C:\\Users\\nodejs\\templates"
 literal = '<\i\c*\s*>'
@@ -177,7 +178,8 @@ name = "plantain"
 ```
 #### Ограничения
 Класс  `Builder` - это утилита для получения строк ZCONF, которая имеет следующие ограничения:
-* Принимает только `базовые строки` и `литеральные строки`.
+* Для строк поддерживаются базовые и литеральные формы. Кроме строк `addValue()` принимает `null`, целые и вещественные числа, `bool`, массивы и `DateTime`.
+* Элементы одного массива должны иметь одинаковый PHP-тип; вложенные массивы допустимы.
 
 ## Лицензия
 
